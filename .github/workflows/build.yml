@@ -44,6 +44,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # the last tag is unique to this run: a rebuild moves the other tags, and a build left without any tag is
+      # deleted by the registry cleanup even while a service still runs it
       - name: Publish
         if: github.event_name != 'pull_request'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -56,6 +58,7 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ steps.v.outputs.version }}
             ${{ env.IMAGE }}:${{ steps.v.outputs.version }}-${{ github.sha }}
+            ${{ env.IMAGE }}:${{ steps.v.outputs.version }}-${{ github.run_id }}.${{ github.run_attempt }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
